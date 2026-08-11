@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code César</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <div class="page-header">
+      <h1>Code César</h1>
+      <img class="brand-logo" src="estime_logo_RGB.png" alt="Estime logo" />
+    </div>
+
+    <div class="mode-switch" role="radiogroup" aria-label="Mode César">
+      <button type="button" class="mode-button active" data-mode="encrypt" aria-pressed="true">Chiffrement</button>
+      <button type="button" class="mode-button" data-mode="decrypt" aria-pressed="false">Déchiffrement</button>
+    </div>
+
+    <label class="key-field">
+      <span class="key-icon" aria-hidden="true">🔑</span>
+      <span class="key-label">Clé</span>
+      <input id="keyInput" type="number" value="0" />
+    </label>
+
+    <section class="message-row">
+      <div class="message-block">
+        <label id="sourceLabel" for="sourceInput">Message</label>
+        <textarea id="sourceInput" rows="6" placeholder="Entrez un message..." autocomplete="off"></textarea>
+      </div>
+
+      <div class="message-arrow" aria-hidden="true">→</div>
+
+      <div class="message-block">
+        <label id="resultLabel" for="resultOutput">Message chiffré</label>
+        <textarea id="resultOutput" rows="6" readonly></textarea>
+      </div>
+    </section>
+
+    <section class="wheel-row" aria-label="Roulette du décalage César">
+      <div class="wheel">
+        <svg id="wheelSvg" viewBox="0 0 420 420" aria-hidden="true"></svg>
+        <div class="wheel-center">
+          <span id="wheelShift">Décalage : 0</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
