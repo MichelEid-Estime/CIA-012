@@ -6,6 +6,10 @@ const sourceLabel = document.getElementById('sourceLabel');
 const resultLabel = document.getElementById('resultLabel');
 const wheelSvg = document.getElementById('wheelSvg');
 const wheelShift = document.getElementById('wheelShift');
+const expandBtn = document.getElementById('expandBtn');
+const modal = document.getElementById('modal');
+const modalText = document.getElementById('modalText');
+const modalClose = document.querySelector('.modal-close');
 
 const alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '␣'];
 let mode = 'encrypt';
@@ -148,6 +152,27 @@ modeButtons.forEach((button) => {
 
 keyInput.addEventListener('input', updateResult);
 sourceInput.addEventListener('input', updateResult);
+
+expandBtn.addEventListener('click', () => {
+  modalText.textContent = resultOutput.value;
+  modal.removeAttribute('hidden');
+});
+
+modalClose.addEventListener('click', () => {
+  modal.setAttribute('hidden', '');
+});
+
+modal.addEventListener('click', (event) => {
+  if (event.target === modal) {
+    modal.setAttribute('hidden', '');
+  }
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !modal.hasAttribute('hidden')) {
+    modal.setAttribute('hidden', '');
+  }
+});
 
 updateLabels();
 updateResult();

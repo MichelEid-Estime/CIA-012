@@ -121,6 +121,102 @@ h1 {
 .message-block {
   display: grid;
   gap: 0.75rem;
+  position: relative;
+}
+
+.message-block-wrapper {
+  position: relative;
+  display: grid;
+}
+
+.expand-btn {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  border: 1px solid #a8c5ff;
+  background: rgba(58, 125, 250, 0.12);
+  color: #3a7dfa;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.18s ease;
+  z-index: 10;
+}
+
+.expand-btn:hover {
+  background: rgba(58, 125, 250, 0.22);
+  border-color: #3a7dfa;
+}
+
+.expand-btn:active {
+  transform: scale(0.95);
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(27, 41, 56, 0.92);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 1000;
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-content {
+  position: relative;
+  width: min(1000px, 95vw);
+  height: min(600px, 85vh);
+  background: #f8fbff;
+  border-radius: 20px;
+  padding: 2rem;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 40px 100px rgba(45, 70, 96, 0.25);
+}
+
+.modal-close {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: none;
+  border-radius: 999px;
+  background: #e8eef9;
+  color: #2f436f;
+  font-size: 1.8rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.18s ease, color 0.18s ease;
+  z-index: 1001;
+}
+
+.modal-close:hover {
+  background: #d7dfe9;
+}
+
+.modal-close:active {
+  transform: scale(0.9);
+}
+
+.modal-text {
+  font-size: 2.5rem;
+  line-height: 1.8;
+  color: #3a7dfa;
+  word-break: break-word;
+  text-align: center;
+  max-height: 100%;
+  overflow-y: auto;
+  white-space: pre-wrap;
 }
 
 .message-block label {

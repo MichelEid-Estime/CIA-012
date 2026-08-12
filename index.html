@@ -34,15 +34,25 @@
 
       <div class="message-block">
         <label id="resultLabel" for="resultOutput">Message chiffré</label>
-        <textarea id="resultOutput" rows="6" readonly></textarea>
+        <div class="message-block-wrapper">
+          <textarea id="resultOutput" rows="6" readonly></textarea>
+          <button id="expandBtn" class="expand-btn" aria-label="Agrandir">⛶</button>
+        </div>
       </div>
     </section>
+
+    <div id="modal" class="modal" hidden>
+      <div class="modal-content">
+        <button class="modal-close" aria-label="Fermer">×</button>
+        <div class="modal-text" id="modalText"></div>
+      </div>
+    </div>
 
     <section class="wheel-row" aria-label="Roulette du décalage César">
       <div class="wheel">
         <svg id="wheelSvg" viewBox="0 0 420 420" aria-hidden="true"></svg>
         <div class="wheel-center">
-          <span id="wheelShift">Décalage : 0</span>
+          <span id="wheelShift">Décalage : 0</span>
         </div>
       </div>
     </section>
