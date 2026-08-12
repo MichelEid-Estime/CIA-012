@@ -21,15 +21,15 @@ function normalizeText(value) {
 
 function getShiftedText(text, shift) {
   const normalized = normalizeText(text);
-  const offset = ((shift % 26) + 26) % 26;
+  const offset = ((shift % alphabet.length) + alphabet.length) % alphabet.length;
 
   return Array.from(normalized, (char) => {
-    if (char === ' ') {
-      return ' ';
+    const index = alphabet.indexOf(char === ' ' ? '␣' : char);
+    if (index === -1) {
+      return '';
     }
-    const code = char.charCodeAt(0) - 65;
-    return String.fromCharCode(((code + offset) % 26) + 65);
-  }).join('');
+    return alphabet[shiftIndex(index, offset)];
+  }).join('').replace(/␣/g, ' ');
 }
 
 function updateLabels() {
@@ -47,8 +47,8 @@ function updateLabels() {
 }
 
 function shiftIndex(index, shift) {
-  const offset = ((shift % 27) + 27) % 27;
-  return (index + offset) % 27;
+  const offset = ((shift % alphabet.length) + alphabet.length) % alphabet.length;
+  return (index + offset) % alphabet.length;
 }
 
 function polarPoint(angle, radius) {
