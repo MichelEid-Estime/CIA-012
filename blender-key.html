@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Générateur de clé publique Diffie-Hellman</title>
+  <link rel="stylesheet" href="styles.css" />
+  <svg style="display: none;">
+    <defs>
+      <filter id="redFilter">
+        <feColorMatrix type="matrix" values="0.8 0 0 0 0.9
+                                             0.1 0 0 0 0.3
+                                             0.1 0 0 0 0.2
+                                             0 0 0 1 0"/>
+      </filter>
+    </defs>
+  </svg>
+</head>
+<body>
+  <main class="app-shell">
+    <div class="page-header">
+      <h1>Générateur de clé Diffie-Hellman</h1>
+      <img class="brand-logo" src="estime_logo_RGB.png" alt="Estime logo" />
+    </div>
+
+    <section class="dh-container">
+      <!-- Colonne gauche : Clés -->
+      <div class="dh-column dh-keys">
+        <div class="dh-key-group" data-key-type="private">
+          <div class="dh-key-wrapper">
+            <img class="dh-key dh-key-red" src="clé-rouge.svg" alt="Clé privée" />
+            <span class="dh-key-value"></span>
+          </div>
+          <span class="dh-key-label">clé privée</span>
+        </div>
+        <div class="dh-key-group" data-key-type="public">
+          <div class="dh-key-wrapper">
+            <img class="dh-key dh-key-yellow" src="clé.svg" alt="Clé publique" />
+            <span class="dh-key-value"></span>
+          </div>
+          <span class="dh-key-label">clé publique</span>
+        </div>
+      </div>
+
+      <!-- Colonne centre : Blender -->
+      <div class="dh-column dh-blender">
+        <img src="blender.png" alt="Blender" />
+        <div id="dhErrorMessage" class="dh-error" aria-live="polite"></div>
+      </div>
+
+      <!-- Colonne droite : Nombre -->
+      <div class="dh-column dh-number">
+        <input id="generatedKeyValue" type="text" readonly aria-label="Clé générée" />
+        <span class="dh-number-label">clé générée</span>
+      </div>
+    </section>
+
+    <div id="keyInputModal" class="key-input-modal" hidden>
+      <div class="key-input-modal-content">
+        <button class="modal-close" aria-label="Fermer">×</button>
+        <h2 id="keyInputTitle">Entrez un nombre</h2>
+        <input type="number" id="keyInputField" min="0" placeholder="Nombre positif" />
+        <button id="keyInputSubmit" class="key-input-submit">Confirmer</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const privateKeyGroup = document.querySelector('[data-key-type="private"]');
+    const publicKeyGroup = document.querySelector('[data-key-type="public"]');
+    const modal = document.getElementById('keyInputModal');
+    const modalTitle = document.getElementById('keyInputTitle');
+    const inputField = document.getElementById('keyInputField');
+    const submitBtn = document.getElementById('keyInputSubmit');
+    const closeBtn = document.querySelector('.modal-close');
+    const generatedInput = document.getElementById('generatedKeyValue');
+    const errorMessage = document.getElementById('dhErrorMessage');
+    const blenderImage = document.querySelector('.dh-blender img');
+
+    let currentKeyType = null;
+
+    function getKeyValue(keyType) {
+      const group = keyType === 'private' ? privateKeyGroup : publicKeyGroup;
+      const value = group.querySelector('.dh-key-value').textContent.trim();
+      return value;
+    }
+
+    function setKeyValue(keyType, value) {
+      const group = keyType === 'private' ? privateKeyGroup : publicKeyGroup;
+      const valueSpan = group.querySelector('.dh-key-value');
+      valueSpan.textContent = value;
+      generatedInput.value = '';
+    }
+
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.hidden = false;
+    }
+
+    function clearError() {
+      errorMessage.textContent = '';
+      errorMessage.hidden = true;
+    }
+
+    function openKeyInput(keyType) {
+      currentKeyType = keyType;
+      modalTitle.textContent = keyType === 'private' ? 'Clé privée' : 'Clé publique';
+      inputField.value = getKeyValue(keyType);
+      inputField.setCustomValidity('');
+      inputField.focus();
+      modal.hidden = false;
+    }
+
+    function closeKeyInput() {
+      modal.hidden = true;
+      currentKeyType = null;
+    }
+
+    function validateKeyValue(rawValue) {
+      if (rawValue === '') return '';
+
+      const parsed = Number.parseInt(rawValue, 10);
+      if (!Number.isInteger(parsed) || parsed < 1 || parsed > 999) {
+        return null;
+      }
+
+      return String(parsed);
+    }
+
+    function submitKeyInput() {
+      const rawValue = inputField.value.trim();
+      const normalizedValue = validateKeyValue(rawValue);
+
+      if (normalizedValue === null) {
+        inputField.setCustomValidity('La valeur doit être un entier entre 1 et 999, ou vide.');
+        inputField.reportValidity();
+        return;
+      }
+
+      inputField.setCustomValidity('');
+      setKeyValue(currentKeyType, normalizedValue);
+      clearError();
+      closeKeyInput();
+    }
+
+    function modPow(base, exponent, modulus) {
+      let result = 1n;
+      let b = BigInt(base) % BigInt(modulus);
+      let e = BigInt(exponent);
+
+      while (e > 0n) {
+        if (e % 2n === 1n) {
+          result = (result * b) % BigInt(modulus);
+        }
+        b = (b * b) % BigInt(modulus);
+        e = e / 2n;
+      }
+
+      return Number(result);
+    }
+
+    function calculateGeneratedKey() {
+      clearError();
+      generatedInput.value = '';
+
+      const privateValue = getKeyValue('private');
+      if (privateValue === '') {
+        showError('La clé privée doit avoir une valeur.');
+        return;
+      }
+
+      blenderImage.classList.remove('dh-blender-vibrate');
+      void blenderImage.offsetWidth;
+      blenderImage.classList.add('dh-blender-vibrate');
+
+      window.setTimeout(() => {
+        const publicValue = getKeyValue('public');
+        const base = publicValue === '' ? 6 : Number.parseInt(publicValue, 10);
+        const exponent = Number.parseInt(privateValue, 10);
+        const result = modPow(base, exponent, 13);
+        generatedInput.value = String(result);
+        blenderImage.classList.remove('dh-blender-vibrate');
+        clearError();
+      }, 500);
+    }
+
+    privateKeyGroup.addEventListener('click', () => openKeyInput('private'));
+    publicKeyGroup.addEventListener('click', () => openKeyInput('public'));
+    blenderImage.addEventListener('click', calculateGeneratedKey);
+    closeBtn.addEventListener('click', closeKeyInput);
+    submitBtn.addEventListener('click', submitKeyInput);
+    inputField.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') submitKeyInput();
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeKeyInput();
+    });
+  </script>
+</body>
+</html>
