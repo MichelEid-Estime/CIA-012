@@ -26,42 +26,45 @@
     <section class="dh-container">
       <!-- Colonne gauche : Clés -->
       <div class="dh-column dh-keys">
-        <div class="dh-key-group" data-key-type="private">
-          <div class="dh-key-wrapper">
-            <img class="dh-key dh-key-red" src="clé-rouge.svg" alt="Clé privée" />
-            <span class="dh-key-value"></span>
-          </div>
+        <button type="button" class="dh-key-group" data-key-type="private" aria-label="Modifier la clé privée, non initialisée">
+          <span class="dh-key-wrapper">
+            <img class="dh-key dh-key-red" src="clé-rouge.svg" alt="" aria-hidden="true" />
+            <span class="dh-key-value dh-private-status is-empty" aria-hidden="true">vide</span>
+          </span>
           <span class="dh-key-label">clé privée</span>
-        </div>
-        <div class="dh-key-group" data-key-type="public">
-          <div class="dh-key-wrapper">
-            <img class="dh-key dh-key-yellow" src="clé.svg" alt="Clé publique" />
+        </button>
+        <button type="button" class="dh-key-group" data-key-type="public" aria-label="Modifier la clé publique, aucune valeur">
+          <span class="dh-key-wrapper">
+            <img class="dh-key dh-key-gray" src="clé-grise.svg" alt="" aria-hidden="true" />
             <span class="dh-key-value"></span>
-          </div>
+          </span>
           <span class="dh-key-label">clé publique</span>
-        </div>
+        </button>
       </div>
 
       <!-- Colonne centre : Blender -->
       <div class="dh-column dh-blender">
-        <img src="blender.png" alt="Blender" />
+        <button type="button" class="dh-blender-button" aria-label="Calculer la clé générée">
+          <img src="blender.png" alt="" aria-hidden="true" />
+        </button>
         <div id="dhErrorMessage" class="dh-error" aria-live="polite"></div>
       </div>
 
       <!-- Colonne droite : Nombre -->
       <div class="dh-column dh-number">
+        <img id="generatedKeyIcon" class="dh-generated-key-icon" src="clé.svg" alt="" aria-hidden="true" />
         <input id="generatedKeyValue" type="text" readonly aria-label="Clé générée" />
         <span class="dh-number-label">clé générée</span>
       </div>
     </section>
 
-    <div id="keyInputModal" class="key-input-modal" hidden>
-      <div class="key-input-modal-content">
-        <button class="modal-close" aria-label="Fermer">×</button>
+    <div id="keyInputModal" class="key-input-modal" role="dialog" aria-modal="true" aria-labelledby="keyInputTitle" hidden>
+      <form id="keyInputForm" class="key-input-modal-content">
+        <button type="button" class="modal-close" aria-label="Fermer">×</button>
         <h2 id="keyInputTitle">Entrez un nombre</h2>
-        <input type="number" id="keyInputField" min="0" placeholder="Nombre positif" />
-        <button id="keyInputSubmit" class="key-input-submit">Confirmer</button>
-      </div>
+        <input type="number" id="keyInputField" min="1" max="999" step="1" placeholder="Entier de 1 à 999" />
+        <button type="submit" id="keyInputSubmit" class="key-input-submit">Confirmer</button>
+      </form>
     </div>
   </main>
 
@@ -70,26 +73,52 @@
     const publicKeyGroup = document.querySelector('[data-key-type="public"]');
     const modal = document.getElementById('keyInputModal');
     const modalTitle = document.getElementById('keyInputTitle');
+    const inputForm = document.getElementById('keyInputForm');
     const inputField = document.getElementById('keyInputField');
     const submitBtn = document.getElementById('keyInputSubmit');
     const closeBtn = document.querySelector('.modal-close');
     const generatedInput = document.getElementById('generatedKeyValue');
+    const generatedKeyIcon = document.getElementById('generatedKeyIcon');
     const errorMessage = document.getElementById('dhErrorMessage');
+    const blenderButton = document.querySelector('.dh-blender-button');
     const blenderImage = document.querySelector('.dh-blender img');
 
     let currentKeyType = null;
+    let elementFocusedBeforeModal = null;
+    const keyValues = {
+      private: '',
+      public: '',
+    };
 
     function getKeyValue(keyType) {
-      const group = keyType === 'private' ? privateKeyGroup : publicKeyGroup;
-      const value = group.querySelector('.dh-key-value').textContent.trim();
-      return value;
+      return keyValues[keyType];
     }
 
     function setKeyValue(keyType, value) {
       const group = keyType === 'private' ? privateKeyGroup : publicKeyGroup;
       const valueSpan = group.querySelector('.dh-key-value');
-      valueSpan.textContent = value;
+      const keyLabel = keyType === 'private' ? 'clé privée' : 'clé publique';
+      keyValues[keyType] = value;
+
+      if (keyType === 'private') {
+        const isInitialized = value !== '';
+        valueSpan.textContent = isInitialized ? '✓' : 'vide';
+        valueSpan.classList.toggle('is-initialized', isInitialized);
+        valueSpan.classList.toggle('is-empty', !isInitialized);
+        group.setAttribute(
+          'aria-label',
+          isInitialized ? 'Modifier la clé privée, initialisée' : 'Modifier la clé privée, non initialisée',
+        );
+      } else {
+        valueSpan.textContent = value;
+        group.setAttribute(
+          'aria-label',
+          value === '' ? `Modifier la ${keyLabel}, aucune valeur` : `Modifier la ${keyLabel}, valeur ${value}`,
+        );
+      }
+
       generatedInput.value = '';
+      generatedKeyIcon.classList.remove('is-visible');
     }
 
     function showError(message) {
@@ -103,23 +132,30 @@
     }
 
     function openKeyInput(keyType) {
+      elementFocusedBeforeModal = document.activeElement;
       currentKeyType = keyType;
       modalTitle.textContent = keyType === 'private' ? 'Clé privée' : 'Clé publique';
       inputField.value = getKeyValue(keyType);
       inputField.setCustomValidity('');
-      inputField.focus();
       modal.hidden = false;
+      inputField.focus();
     }
 
     function closeKeyInput() {
       modal.hidden = true;
       currentKeyType = null;
+      elementFocusedBeforeModal?.focus();
+      elementFocusedBeforeModal = null;
     }
 
     function validateKeyValue(rawValue) {
       if (rawValue === '') return '';
 
-      const parsed = Number.parseInt(rawValue, 10);
+      if (!/^\d+$/.test(rawValue)) {
+        return null;
+      }
+
+      const parsed = Number(rawValue);
       if (!Number.isInteger(parsed) || parsed < 1 || parsed > 999) {
         return null;
       }
@@ -162,6 +198,7 @@
     function calculateGeneratedKey() {
       clearError();
       generatedInput.value = '';
+      generatedKeyIcon.classList.remove('is-visible');
 
       const privateValue = getKeyValue('private');
       if (privateValue === '') {
@@ -179,6 +216,7 @@
         const exponent = Number.parseInt(privateValue, 10);
         const result = modPow(base, exponent, 13);
         generatedInput.value = String(result);
+        generatedKeyIcon.classList.toggle('is-visible', publicValue !== '');
         blenderImage.classList.remove('dh-blender-vibrate');
         clearError();
       }, 500);
@@ -186,14 +224,36 @@
 
     privateKeyGroup.addEventListener('click', () => openKeyInput('private'));
     publicKeyGroup.addEventListener('click', () => openKeyInput('public'));
-    blenderImage.addEventListener('click', calculateGeneratedKey);
+    blenderButton.addEventListener('click', calculateGeneratedKey);
     closeBtn.addEventListener('click', closeKeyInput);
-    submitBtn.addEventListener('click', submitKeyInput);
-    inputField.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') submitKeyInput();
+    inputForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      submitKeyInput();
     });
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeKeyInput();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (modal.hidden) return;
+
+      if (e.key === 'Escape') {
+        closeKeyInput();
+        return;
+      }
+
+      if (e.key !== 'Tab') return;
+
+      const focusableElements = [closeBtn, inputField, submitBtn];
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (e.shiftKey && document.activeElement === firstElement) {
+        e.preventDefault();
+        lastElement.focus();
+      } else if (!e.shiftKey && document.activeElement === lastElement) {
+        e.preventDefault();
+        firstElement.focus();
+      }
     });
   </script>
 </body>

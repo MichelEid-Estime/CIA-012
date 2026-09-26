@@ -10,6 +10,7 @@ const expandBtn = document.getElementById('expandBtn');
 const modal = document.getElementById('modal');
 const modalText = document.getElementById('modalText');
 const modalClose = document.querySelector('.modal-close');
+let elementFocusedBeforeModal = null;
 
 const alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '␣'];
 let mode = 'encrypt';
@@ -122,7 +123,13 @@ function updateResult() {
     sourceInput.value = cleanText;
   }
 
-  const key = Number(keyInput.value) || 0;
+  const parsedKey = Number(keyInput.value);
+  const key = Number.isFinite(parsedKey) ? Math.trunc(parsedKey) : 0;
+
+  if (keyInput.value !== '' && parsedKey !== key) {
+    keyInput.value = String(key);
+  }
+
   const shift = mode === 'encrypt' ? key : -key;
   resultOutput.value = getShiftedText(cleanText, shift);
   wheelShift.textContent = `Décalage : ${key}`;
@@ -131,6 +138,10 @@ function updateResult() {
 
 modeButtons.forEach((button) => {
   button.addEventListener('click', () => {
+    if (button.dataset.mode === mode) {
+      return;
+    }
+
     modeButtons.forEach((btn) => {
       btn.classList.remove('active');
       btn.setAttribute('aria-pressed', 'false');
@@ -154,23 +165,38 @@ keyInput.addEventListener('input', updateResult);
 sourceInput.addEventListener('input', updateResult);
 
 expandBtn.addEventListener('click', () => {
+  elementFocusedBeforeModal = document.activeElement;
   modalText.textContent = resultOutput.value;
   modal.removeAttribute('hidden');
+  expandBtn.setAttribute('aria-expanded', 'true');
+  modalClose.focus();
 });
 
-modalClose.addEventListener('click', () => {
+function closeResultModal() {
   modal.setAttribute('hidden', '');
-});
+  expandBtn.setAttribute('aria-expanded', 'false');
+  elementFocusedBeforeModal?.focus();
+  elementFocusedBeforeModal = null;
+}
+
+modalClose.addEventListener('click', closeResultModal);
 
 modal.addEventListener('click', (event) => {
   if (event.target === modal) {
-    modal.setAttribute('hidden', '');
+    closeResultModal();
   }
 });
 
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && !modal.hasAttribute('hidden')) {
-    modal.setAttribute('hidden', '');
+  if (modal.hasAttribute('hidden')) {
+    return;
+  }
+
+  if (event.key === 'Escape') {
+    closeResultModal();
+  } else if (event.key === 'Tab') {
+    event.preventDefault();
+    modalClose.focus();
   }
 });
 

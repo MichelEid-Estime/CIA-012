@@ -21,7 +21,7 @@
     <label class="key-field">
       <span class="key-icon" aria-hidden="true">🔑</span>
       <span class="key-label">Clé</span>
-      <input id="keyInput" type="number" value="0" />
+      <input id="keyInput" type="number" value="0" step="1" />
     </label>
 
     <section class="message-row">
@@ -36,14 +36,14 @@
         <label id="resultLabel" for="resultOutput">Message chiffré</label>
         <div class="message-block-wrapper">
           <textarea id="resultOutput" rows="6" readonly></textarea>
-          <button id="expandBtn" class="expand-btn" aria-label="Agrandir">⛶</button>
+          <button id="expandBtn" class="expand-btn" type="button" aria-label="Agrandir le résultat" aria-controls="modal" aria-expanded="false">⛶</button>
         </div>
       </div>
     </section>
 
-    <div id="modal" class="modal" hidden>
+    <div id="modal" class="modal" role="dialog" aria-modal="true" aria-label="Résultat en grand" hidden>
       <div class="modal-content">
-        <button class="modal-close" aria-label="Fermer">×</button>
+        <button class="modal-close" type="button" aria-label="Fermer">×</button>
         <div class="modal-text" id="modalText"></div>
       </div>
     </div>
